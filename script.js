@@ -34,7 +34,7 @@ let cameraStream = null;
 // =============================================
 
 // Actual examination start date and time. Month is zero-based: 11 = December.
-const assessmentStartTime = new Date(2026, 11, 22, 20, 40, 0).getTime();
+const assessmentStartTime = new Date(2026, 11, 22, 20, 50, 0).getTime();
 
 // Registration becomes active 5 minutes before the scheduled examination
 // and remains open until 15 minutes after the scheduled start time.
