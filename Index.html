@@ -1,0 +1,405 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Assessment</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f8;color:#222}
+#registrationPage{min-height:100vh;display:flex;justify-content:center;align-items:center;background:linear-gradient(135deg,#172b4d,#31558a)}
+.registration-box{width:430px;max-width:90%;background:white;padding:35px;border-radius:12px;box-shadow:0 15px 40px rgba(0,0,0,.25)}
+.registration-box h1{text-align:center;color:#172b4d}
+.registration-box p{text-align:center;color:#666;margin-bottom:30px}
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-weight:bold;margin-bottom:7px}
+.form-group input,.form-group select{width:100%;padding:13px;border:1px solid #ccc;border-radius:6px;font-size:16px}
+.start-btn,.fullscreen-btn{width:100%;padding:14px;border:none;border-radius:6px;background:#31558a;color:white;font-size:17px;font-weight:bold;cursor:pointer}
+.error{color:#d32f2f;text-align:center;margin-bottom:15px;display:none}
+.photo-box{margin:18px 0;padding:15px;border:1px solid #d7deea;border-radius:8px;background:#f7f9fc;text-align:center}
+.photo-box video,.photo-box img{width:100%;max-width:280px;aspect-ratio:4/3;object-fit:cover;border-radius:7px;margin:10px auto;background:#e5e7eb}
+.photo-box img{width:140px;height:140px;aspect-ratio:1;border-radius:50%;border:3px solid #31558a}
+.photo-actions{display:flex;gap:8px;flex-wrap:wrap}
+.photo-actions button{flex:1;padding:10px;border:0;border-radius:5px;background:#31558a;color:white;cursor:pointer}
+.photo-message{font-size:13px;color:#555}
+#testPage{display:none}
+.header{height:65px;background:#172b4d;color:white;display:flex;justify-content:space-between;align-items:center;padding:0 25px}
+.logo{font-size:21px;font-weight:bold}
+.timer{background:white;color:#d32f2f;padding:10px 18px;border-radius:6px;font-weight:bold}
+.main{display:flex;min-height:calc(100vh - 65px)}
+.sidebar{width:280px;flex-shrink:0;background:white;border-right:1px solid #ddd;padding:20px;overflow-y:auto}
+.candidate{border-bottom:1px solid #ddd;padding-bottom:18px;margin-bottom:20px}
+.candidate-name{font-size:17px;font-weight:bold;margin-top:7px}
+.roll{color:#666;margin-top:5px}
+.section-title{font-weight:bold;margin:20px 0 10px}
+.section{padding:12px;margin:6px 0;border-radius:5px;background:#f2f4f7}
+.section.active{background:#172b4d;color:white}
+.palette-container{display:block;width:100%;max-width:100%;height:280px;max-height:40vh;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth;padding:4px 6px 10px;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y}
+.palette{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;min-width:0}
+.palette button{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;height:35px;border:1px solid #ccc;background:white;cursor:pointer;border-radius:4px;font-weight:bold}
+.palette button.answered{background:#43a047;color:white}
+.palette button.review{background:#7e57c2;color:white}
+.palette button.current{border:3px solid #172b4d}
+.legend{margin-top:20px;font-size:13px}
+.legend div{margin:8px 0}
+.box{width:15px;height:15px;display:inline-block;vertical-align:middle;margin-right:6px;border-radius:2px}
+.green{background:#43a047}
+.purple{background:#7e57c2}
+.white{background:white;border:1px solid #aaa}
+.content{flex:1;min-width:0;padding:25px;overflow-y:auto}
+.top-info{background:white;padding:15px 20px;border-radius:7px;margin-bottom:20px;display:flex;justify-content:space-between;gap:10px}
+.question-card{background:white;padding:30px;border-radius:8px;min-height:400px}
+.question-number{color:#666;margin-bottom:15px}
+.question{font-size:20px;font-weight:bold;line-height:1.5;margin-bottom:25px;white-space:pre-wrap}
+.option{display:block;padding:15px;margin:12px 0;border:1px solid #ddd;border-radius:7px;cursor:pointer;position:relative;z-index:1}
+.option:hover{background:#f0f5ff}
+.option.selected{background:#e8f0fe;border:2px solid #31558a}
+.option input{margin-right:12px}
+.navigation{background:white;margin-top:20px;padding:15px;display:flex;gap:10px;flex-wrap:wrap}
+.navigation button{padding:12px 20px;border:none;border-radius:5px;cursor:pointer;font-weight:bold}
+.previous,.clear-btn{background:#e0e0e0}
+.next{background:#31558a;color:white}
+.review-btn{background:#7e57c2;color:white}
+.submit-container{margin-top:20px;text-align:right}
+.submit{padding:14px 35px;background:#2e7d32;color:white;border:none;border-radius:6px;font-size:16px;font-weight:bold;cursor:pointer}
+#fullscreenWarning{display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);color:white;z-index:99999;align-items:center;justify-content:center;text-align:center;padding:30px}
+.warning-box{max-width:600px;width:90%}
+.warning-box h2{color:#ff5252;font-size:30px}
+.warning-box p{font-size:18px;line-height:1.6}
+#rollWatermark{display:none;position:fixed;inset:0;z-index:1000;pointer-events:none;overflow:hidden;user-select:none;-webkit-user-select:none}
+.watermark-text{position:absolute;top:50%;left:35%;width:25%;height:150%;transform:translate(-50%,-50%) rotate(-30deg);display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(5,1fr);align-items:center;justify-items:center;color:rgba(23,43,77,.13);font-size:clamp(16px,2.2vw,28px);font-weight:bold;white-space:nowrap}
+.watermark-text span{padding:20px}
+.admin-entry-btn{width:100%;padding:12px;margin-top:10px;border:1px solid #31558a;border-radius:6px;background:white;color:#31558a;font-weight:bold;cursor:pointer}
+.submission-message,.admin-page{min-height:100vh;padding:25px;display:flex;align-items:center;justify-content:center;background:#f3f5f8}
+.submission-card,.admin-card,.admin-dashboard{background:white;width:100%;max-width:900px;padding:30px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.1)}
+.submission-card{max-width:550px;text-align:center}
+.submission-card h1{color:#2e7d32}
+.admin-card{max-width:430px}
+.admin-card h1{color:#172b4d;text-align:center}
+.admin-card p{text-align:center;color:#666}
+.admin-dashboard{max-width:1200px}
+.admin-header,.admin-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.admin-header h1{color:#172b4d}
+.admin-note{color:#7a4b00;background:#fff4d6;padding:12px;border-radius:6px}
+.logout-btn,.delete-results-btn{padding:11px 15px;border:0;border-radius:5px;background:#b3261e;color:white;cursor:pointer}
+.admin-table-wrap{overflow-x:auto;margin-top:20px}
+.admin-table{width:100%;border-collapse:collapse;min-width:700px}
+.admin-table th,.admin-table td{padding:10px;border:1px solid #ddd;text-align:left;vertical-align:top}
+.admin-table th{background:#172b4d;color:white}
+.admin-photo{width:65px;height:65px;object-fit:cover;border-radius:50%}
+.details-btn{padding:8px 10px;border:0;border-radius:4px;background:#31558a;color:white;cursor:pointer}
+.result-details{margin:12px 0 25px;padding:18px;border:1px solid #ddd;border-radius:7px;background:#fafafa}
+.admin-answer{padding:12px;margin:10px 0;border-radius:5px}
+.admin-answer.correct{background:#e8f5e9;border-left:5px solid #2e7d32}
+.admin-answer.wrong{background:#ffebee;border-left:5px solid #d32f2f}
+.admin-answer.unanswered{background:#fff8e1;border-left:5px solid #ff9800}
+body.test-active,body.test-active #testPage,body.test-active #testPage *{
+    -webkit-user-select:none!important;
+    -moz-user-select:none!important;
+    -ms-user-select:none!important;
+    user-select:none!important;
+}
+body.test-active #testPage img{
+    -webkit-user-drag:none;
+    user-drag:none;
+}
+.schedule-box{
+    margin:18px 0;
+    padding:15px;
+    border:1px solid #c8d6ea;
+    border-radius:8px;
+    background:#f0f5ff;
+    text-align:center;
+}
+.schedule-box h2{
+    margin:0 0 10px;
+    color:#172b4d;
+    font-size:19px;
+}
+.schedule-box p{margin:6px 0;color:#333}
+#assessmentCountdown{font-weight:bold;color:#b3261e}
+.start-btn:disabled{background:#9aa8bb;cursor:not-allowed;opacity:.8}
+@media(max-width:700px){
+.header{padding:0 12px}
+.logo{font-size:15px}
+.main{flex-direction:column}
+.sidebar{width:100%}
+.content{padding:15px}
+.top-info{flex-direction:column}
+.navigation{flex-direction:column}
+.navigation button{width:100%}
+.submit-container{text-align:center}
+.submit{width:100%}
+.question{font-size:18px}
+.watermark-text{font-size:15px}
+}
+
+
+
+/* Instructions shortcut and mandatory right-side panel */
+.instruction-corner-btn{position:static;z-index:1;flex:0 0 auto;margin:0 auto;padding:10px 16px;border:0;border-radius:7px;background:#f0b429;color:#172b4d;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;white-space:nowrap}
+.instruction-overlay{position:fixed;inset:0;z-index:200000;background:rgba(10,20,35,.68);display:flex;justify-content:center;align-items:center;padding:20px}
+.instruction-panel{width:min(650px,100%);max-height:88vh;overflow-y:auto;background:#fff;padding:28px;border-radius:14px;box-shadow:0 12px 45px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:14px}
+.instruction-panel-header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #e3e7ee;padding-bottom:12px}
+.instruction-panel-header h2{margin:0;color:#172b4d;font-size:23px}
+.mandatory-tag{background:#fff0d2;color:#8a4b00;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:bold;white-space:nowrap}
+.instruction-intro{color:#555;line-height:1.5;margin:0}
+.instruction-start-info{display:block;box-sizing:border-box;width:100%;padding:13px 15px;margin:2px 0;background:#eaf2ff;border:1px solid #c8d9f2;border-radius:8px;color:#173b69;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+.instruction-panel{position:relative;isolation:isolate}
+.instruction-list{overflow-y:auto;line-height:1.65;color:#303846}
+.instruction-list li{padding:5px 0}
+.instruction-acknowledgement{display:flex;align-items:flex-start;gap:10px;padding:14px;background:#f2f6fc;border:1px solid #d8e2f0;border-radius:7px;line-height:1.45;font-weight:600}
+.instruction-acknowledgement input{margin-top:3px;transform:scale(1.15)}
+.begin-exam-btn{width:100%;padding:15px;border:0;border-radius:7px;background:#31558a;color:white;font-size:17px;font-weight:bold;cursor:pointer}
+.begin-exam-btn:disabled{background:#9aa8ba;cursor:not-allowed}
+@media(max-width:600px){.instruction-corner-btn{padding:8px 10px;font-size:12px}.instruction-panel{padding:20px;max-height:92vh}.palette{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+</style>
+</head>
+
+<body>
+
+<div id="rollWatermark" aria-hidden="true">
+    <div class="watermark-text" id="watermarkText"></div>
+</div>
+
+<!-- STUDENT REGISTRATION -->
+<div id="registrationPage">
+    <div class="registration-box">
+        <h1>Online Assessment</h1>
+        <p>Candidate Registration</p>
+
+        <div class="schedule-box" role="status" aria-live="polite">
+            <h2>Assessment Schedule</h2>
+            <p><strong>Examination Date:</strong> <span id="scheduleDate">As scheduled</span></p>
+            <p><strong>Examination Time:</strong> <span id="scheduleTime">As scheduled</span></p>
+            <p><strong>Registration Window:</strong> Opens 5 minutes before the examination and closes 15 minutes after the scheduled start.</p>
+            <p id="assessmentCountdown" style="display:none;" aria-live="polite"></p>
+        </div>
+
+        <div id="errorMessage" class="error">Please fill all details.</div>
+
+        <div class="form-group">
+            <label for="studentName">Full Name</label>
+            <input type="text" id="studentName"
+            oninput="this.value=this.value.replace(/[^A-Za-z\s]/g,'')">
+        </div>
+
+        <div class="form-group">
+            <label for="rollNumber">Roll Number</label>
+            <input type="number" id="rollNumber" inputmode="numeric" pattern="[0-9]*">
+        </div>
+
+        <div class="form-group">
+            <label for="studentSection">Section</label>
+            <select id="studentSection">
+                <option value="">Select Section</option>
+                <option value="A">Section A</option>
+                <option value="B">Section B</option>
+                <option value="C">Section C</option>
+                <option value="D">Section D</option>
+            </select>
+        </div>
+
+        <div class="photo-box">
+            <strong>Student Photo (Optional)</strong>
+            <p class="photo-message">You may take a photo for identification, or skip this step and start the test.</p>
+
+            <video id="cameraVideo" autoplay playsinline style="display:none;"></video>
+            <canvas id="photoCanvas" width="640" height="480" style="display:none;"></canvas>
+            <img id="photoPreview" alt="Captured student photo" style="display:none;">
+
+            <div class="photo-actions">
+                <button type="button" id="openCameraBtn">Open Camera</button>
+                <button type="button" id="capturePhotoBtn" style="display:none;">Take Photo</button>
+                <button type="button" id="retakePhotoBtn" style="display:none;">Retake Photo</button>
+            </div>
+
+            <div id="photoMessage" class="photo-message" role="status"></div>
+        </div>
+
+        <button id="startTestBtn" class="start-btn"
+        onclick="startTest()" disabled>Start Test →</button>
+
+        <button type="button" class="admin-entry-btn"
+        onclick="showAdminLogin()">Admin Login</button>
+    </div>
+</div>
+
+<!-- Mandatory instructions panel: opens after registration is submitted -->
+<div id="instructionModal" class="instruction-overlay" style="display:none;">
+    <section class="instruction-panel" role="dialog" aria-modal="true" aria-labelledby="instructionTitle">
+        <div class="instruction-panel-header">
+            <h2 id="instructionTitle">Examination Instructions</h2>
+            <span class="mandatory-tag">Mandatory</span>
+        </div>
+        <p class="instruction-intro">Read all instructions carefully. You must acknowledge them before the examination can begin.</p>
+        <div id="instructionStartInfo" class="instruction-start-info" role="status" aria-live="polite">Please acknowledge the instructions to view the examination start time.</div>
+        <div class="instruction-list">
+            <ol>
+                <li>The assessment contains 100 questions. Read each question carefully.</li>
+                <li>Select only one answer for each question.</li>
+                <li>Use the question palette to navigate between questions. The subject changes after every 25 questions.</li>
+                <li>The assessment duration is 15 minutes. The test will be submitted automatically when time expires.</li>
+                <li>Use Save &amp; Next, Previous, Clear Response and Mark for Review as required.</li>
+                <li>Keep the examination in full-screen mode. If you leave full-screen mode, return to it to continue.</li>
+                <li>Do not refresh or close the browser tab during the examination.</li>
+                <li>After completing the test, click Submit Test and confirm your submission.</li>
+            </ol>
+        </div>
+        <label class="instruction-acknowledgement">
+            <input type="checkbox" id="instructionAcknowledgement" onchange="toggleBeginExamButton()">
+            <span>I have read and understood all the examination instructions.</span>
+        </label>
+        <button type="button" id="beginExamBtn" class="begin-exam-btn" onclick="beginExam()" disabled>Start Examination →</button>
+        <button type="button" id="closeInstructionsBtn" class="begin-exam-btn" onclick="closeInstructionsPanel()" style="display:none;background:#68778b;">Close Instructions</button>
+    </section>
+</div>
+
+<!-- SCREENSHOT WARNING -->
+<div id="screenshotWarning" style="display:none;position:fixed;inset:0;background:rgba(23,43,77,.97);color:white;z-index:100000;align-items:center;justify-content:center;text-align:center;padding:30px;">
+    <div class="warning-box">
+        <h2 style="color:#ff5252;">Screenshot Restricted</h2>
+        <p>Screen capture is not permitted during this assessment. Please return to the test.</p>
+        <button class="fullscreen-btn" type="button"
+        onclick="dismissScreenshotWarning()">Return to Test</button>
+    </div>
+</div>
+
+<!-- FULLSCREEN WARNING -->
+<div id="fullscreenWarning">
+    <div class="warning-box">
+        <h2>⚠️ Full-Screen Mode Required</h2>
+        <p>You have exited full-screen mode.</p>
+        <p>Please return to full-screen mode to continue the assessment.</p>
+        <button class="fullscreen-btn" onclick="requestFullScreen()">🔒 Return to Full Screen</button>
+    </div>
+</div>
+
+<!-- TEST PAGE -->
+<div id="testPage">
+    <div class="header">
+        <div class="logo">ONLINE ASSESSMENT</div>
+        <button type="button" id="instructionCornerBtn" class="instruction-corner-btn"
+                onclick="openInstructionsPanel()" style="display:none;">📘 Instructions</button>
+        <div class="timer">⏱ <span id="timer">15:00</span></div>
+    </div>
+
+    <div class="main">
+        <aside class="sidebar">
+            <div class="candidate">
+                <div>Candidate</div>
+                <div style="text-align:center;margin:12px 0;">
+                    <img id="candidatePhoto" alt="Candidate photo"
+                    style="display:none;width:100px;height:100px;object-fit:cover;border-radius:50%;border:3px solid #31558a;">
+                </div>
+                <div class="candidate-name" id="displayName"></div>
+                <div class="roll" id="displayRoll"></div>
+                <div class="roll" id="displaySection"></div>
+            </div>
+
+            <div class="section-title">Test Section</div>
+            <div class="section active" id="sidebarSubject">Python</div>
+
+            <div class="section-title">Question Palette</div>
+            <div class="palette-container" id="paletteContainer"><div class="palette" id="palette"></div></div>
+
+            <div class="legend">
+                <div><span class="box green"></span>Answered</div>
+                <div><span class="box purple"></span>Marked for Review</div>
+                <div><span class="box white"></span>Not Answered</div>
+            </div>
+        </aside>
+
+        <main class="content">
+            <div class="top-info">
+                <span>Subject: <strong id="currentSubject">Python</strong></span>
+                <span>Question <strong id="questionNumber">1</strong> of
+                <strong id="totalQuestions">100</strong></span>
+            </div>
+
+            <div class="question-card">
+                <div class="question-number">Question <span id="qNo">1</span></div>
+                <div class="question" id="question"></div>
+                <div id="options"></div>
+            </div>
+
+            <div class="navigation">
+                <button class="previous" onclick="previousQuestion()">← Previous</button>
+                <button class="review-btn" onclick="markReview()">🔖 Mark for Review</button>
+                <button class="clear-btn" onclick="clearAnswer()">Clear Response</button>
+                <button class="next" onclick="nextQuestion()">Save &amp; Next →</button>
+            </div>
+
+            <div class="submit-container">
+                <button class="submit" onclick="submitTest()">Submit Test</button>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- SUBMISSION MESSAGE -->
+<div id="submissionMessage" class="submission-message" style="display:none;">
+    <div class="submission-card">
+        <h1>Test Submitted Successfully</h1>
+        <p>Your responses have been recorded.</p>
+        <p>You may now close this window.</p>
+    </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div id="adminLoginPage" class="admin-page" style="display:none;">
+    <div class="admin-card">
+        <h1>Administrator Login</h1>
+        <p>Sign in to view assessment results.</p>
+
+        <div id="adminLoginError" class="error"></div>
+
+        <div class="form-group">
+            <label for="adminUsername">Username</label>
+            <input id="adminUsername" type="text"
+            autocomplete="username" placeholder="Enter username">
+        </div>
+
+        <div class="form-group">
+            <label for="adminPassword">Password</label>
+            <input id="adminPassword" type="password"
+            autocomplete="current-password" placeholder="Enter password">
+        </div>
+
+        <button class="start-btn" onclick="adminLogin()">Login</button>
+        <button class="admin-entry-btn" onclick="backToRegistration()">Back to Registration</button>
+    </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="adminDashboard" class="admin-page" style="display:none;">
+    <div class="admin-dashboard">
+        <div class="admin-header">
+            <h1>Assessment Results</h1>
+            <button class="logout-btn" onclick="adminLogout()">Logout</button>
+        </div>
+
+        <p class="admin-note">Results are saved in this browser only. Export a backup regularly.</p>
+
+        <div class="admin-actions">
+            <button class="start-btn" style="width:auto;"
+            onclick="exportResultsCSV()">Export Results CSV</button>
+
+            <button class="delete-results-btn"
+            onclick="clearAllResults()">Delete All Results</button>
+        </div>
+
+        <div id="adminResults"></div>
+    </div>
+</div>
+
+
+<script src="questions.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
