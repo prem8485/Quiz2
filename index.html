@@ -170,13 +170,32 @@ body.test-active #testPage img{
 <div id="registrationPage">
     <div class="registration-box">
         <h1>Online Assessment</h1>
-        <p>Candidate Registration</p>
+       <p style="color: green;  serif; font-size: 20px; font-weight: bold;">
+    Candidate Registration
+</p>
 
         <div class="schedule-box" role="status" aria-live="polite">
             <h2>Assessment Schedule</h2>
             <p><strong>Examination Date:</strong> <span id="scheduleDate">As scheduled</span></p>
             <p><strong>Examination Time:</strong> <span id="scheduleTime">As scheduled</span></p>
-            <p><strong>Registration Window:</strong> Opens 5 minutes before the examination and closes 15 minutes after the scheduled start.</p>
+           <p style="font-size: 14px; color: #333; font-weight: 600;">
+    <strong>Registration Window:</strong>
+    <span class="blink-text">
+        ⏰ Opens 5 minutes before and closes 15 minutes after the scheduled start time.
+    </span>
+</p>
+
+<style>
+.blink-text {
+    color: #dc2626;
+    font-weight: 700;
+    animation: blink 1.2s ease-in-out infinite;
+}
+
+@keyframes blink {
+    50% { opacity: 0.35; }
+}
+</style>
             <p id="assessmentCountdown" style="display:none;" aria-live="polite"></p>
         </div>
 
