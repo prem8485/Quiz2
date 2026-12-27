@@ -34,7 +34,7 @@ let cameraStream = null;
 // =============================================
 
 // Actual examination start date and time. Month is zero-based: 11 = December.
-const assessmentStartTime = new Date(2026, 11, 26, 03, 20, 0).getTime();
+const assessmentStartTime = new Date(2026, 11, 27, 14, 14, 0).getTime();
 
 // Registration becomes active 5 minutes before the scheduled examination
 // and remains open until 15 minutes after the scheduled start time.
@@ -398,12 +398,16 @@ function updateInstructionStartInfo() {
 
     const remaining = assessmentStartTime - Date.now();
     if (remaining > 0) {
-        info.innerHTML = "<strong>Examination starts in</strong>" + formatRemainingTime(remaining) +
-            "<br><span>Scheduled time: " + formatAssessmentDateTime(assessmentStartTime) + "</span>";
-        beginButton.disabled = true;
-        beginButton.textContent = "Please Wait for Examination Start";
+       info.innerHTML =
+        "<strong style='color: red;'>Examination starts in </strong>" +
+        "<span style='color: red; font-weight: bold;'>" +
+        formatRemainingTime(remaining) +
+        "</span>";
+
+    beginButton.disabled = true;
+    beginButton.textContent = "Please Wait for Examination Start";
     } else {
-        info.innerHTML = "<strong>Examination start time reached</strong>" +
+        info.innerHTML = "<strong>Examination start time reached</strong> " +
             "<br>Scheduled time: " + formatAssessmentDateTime(assessmentStartTime);
         beginButton.disabled = false;
         beginButton.textContent = "Start Examination →";
